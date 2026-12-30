@@ -12,6 +12,7 @@ import {
   MessageCircle,
   MapPin,
   IndianRupee,
+  FileText,
   Sun,
   Moon,
 } from "lucide-react";
@@ -22,6 +23,7 @@ import { useTheme } from "../../utils/theme";
 const DRAWER_LINKS = [
   { label: "Home", to: "/", hash: null, icon: Home },
   { label: "Programs", to: "/", hash: "services", icon: BookOpen },
+  { label: "Study Materials", to: "/materials", hash: null, icon: FileText },
   { label: "Why Us", to: "/", hash: "about", icon: Award },
   { label: "Gallery", to: "/", hash: "gallery", icon: Images },
   { label: "Achievers", to: "/achievers", hash: null, icon: Trophy },

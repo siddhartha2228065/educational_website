@@ -17,6 +17,8 @@ import ChatWidget from "./components/ChatWidget/ChatWidget";
 const EnrollPage = lazy(() => import("./components/Enroll/Enroll"));
 const AchieversApp = lazy(() => import("./components/Achiver/Achiver"));
 const StudentFeeTracker = lazy(() => import("./components/Feetraker/Feetraker"));
+const StudyMaterials = lazy(() => import("./components/StudyMaterials/StudyMaterials"));
+import MaterialsPreview from "./components/StudyMaterials/MaterialsPreview";
 
 const RouteFallback = () => (
   <div className="min-h-[60vh] flex items-center justify-center bg-canvas">
@@ -39,6 +41,7 @@ const HomePage = () => (
   <PageTransition>
     <Hero />
     <Services />
+    <MaterialsPreview />
     <CardSection />
     <Swipe />
     <Contact />
@@ -74,6 +77,14 @@ const AppRoutes = () => {
             element={
               <PageTransition>
                 <AchieversApp />
+              </PageTransition>
+            }
+          />
+          <Route
+            path="/materials"
+            element={
+              <PageTransition>
+                <StudyMaterials />
               </PageTransition>
             }
           />

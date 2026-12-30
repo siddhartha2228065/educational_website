@@ -9,6 +9,7 @@ import { useTheme } from "../../utils/theme";
 const NAV_LINKS = [
   { label: "Home", to: "/", hash: null },
   { label: "Programs", to: "/", hash: "services" },
+  { label: "Materials", to: "/materials", hash: null },
   { label: "About", to: "/", hash: "about" },
   { label: "Gallery", to: "/", hash: "gallery" },
   { label: "Achievers", to: "/achievers", hash: null },
@@ -101,6 +102,7 @@ const Navbar = ({ onOpenMobileDrawer }) => {
 
   const isActive = (item) => {
     if (item.to === "/achievers") return location.pathname === "/achievers";
+    if (item.to === "/materials") return location.pathname === "/materials";
     if (location.pathname !== "/") return false;
     if (!item.hash) return activeHash === "";
     return activeHash === item.hash;
@@ -194,7 +196,7 @@ const Navbar = ({ onOpenMobileDrawer }) => {
                 className="h-full w-full object-cover scale-110"
               />
             </div>
-            <div className="leading-tight">
+            <div className="leading-tight whitespace-nowrap shrink-0">
               <span className="block font-display text-lg sm:text-[1.35rem] font-bold tracking-[-0.02em] text-forest-950">
                 Learners <span className="text-forest-700">Point</span>
               </span>
@@ -205,7 +207,7 @@ const Navbar = ({ onOpenMobileDrawer }) => {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-1">
+          <nav aria-label="Primary navigation" className="hidden xl:flex items-center gap-0.5 2xl:gap-1">
             {NAV_LINKS.map((item) => {
               const active = isActive(item);
               return (
@@ -213,7 +215,7 @@ const Navbar = ({ onOpenMobileDrawer }) => {
                   key={item.label}
                   href={item.hash ? `/#${item.hash}` : item.to}
                   onClick={(e) => handleNavClick(item, e)}
-                  className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 ${
+                  className={`relative rounded-full px-3 2xl:px-4 py-2 text-sm font-medium transition-colors duration-200 whitespace-nowrap ${
                     active ? "text-forest-900" : "text-ink-secondary hover:text-ink"
                   }`}
                 >
@@ -279,7 +281,7 @@ const Navbar = ({ onOpenMobileDrawer }) => {
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={mobileOpen}
-              className="inline-flex lg:hidden h-10 w-10 items-center justify-center rounded-full border border-ink/10 bg-white text-ink transition-colors hover:bg-canvas-muted"
+              className="inline-flex xl:hidden h-10 w-10 items-center justify-center rounded-full border border-ink/10 bg-white text-ink transition-colors hover:bg-canvas-muted"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -301,7 +303,7 @@ const Navbar = ({ onOpenMobileDrawer }) => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-auto lg:hidden mx-auto mt-2 max-w-md overflow-hidden rounded-3xl border border-ink/10 bg-[#FAF8F4]/98 p-4 shadow-editorial-lg"
+            className="pointer-events-auto xl:hidden mx-auto mt-2 max-w-md overflow-hidden rounded-3xl border border-ink/10 bg-[#FAF8F4]/98 p-4 shadow-editorial-lg"
           >
             <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
               {NAV_LINKS.map((item) => {

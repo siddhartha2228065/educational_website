@@ -259,6 +259,9 @@ const Footer = () => {
                 Quick Links
               </p>
               <div className="grid grid-cols-2 md:flex md:flex-col gap-x-4 gap-y-1.5">
+                <Link to="/materials" className="hover:text-brass-300 transition-colors">
+                  Study Materials
+                </Link>
                 <Link to="/achievers" className="hover:text-brass-300 transition-colors">
                   Hall of Achievers
                 </Link>
