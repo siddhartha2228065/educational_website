@@ -1,684 +1,596 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import img1 from "../../assets/slide_image1.webp"
-import img2 from "../../assets/slide_image_2.webp"
-import img3 from "../../assets/slide_image_3.webp"
-import img4 from "../../assets/slide_image_4.webp"
-import img5 from "../../assets/slide_image_5.webp"
-import img6 from "../../assets/slide_image_6.webp"
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { Link } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Expand,
+  X,
+  Play,
+  Pause,
+  Trophy,
+  ArrowUpRight,
+  Award,
+  Camera,
+} from "lucide-react";
+import { GALLERY_IMAGES, ACHIEVERS_DATA } from "../../data/siteData";
 
+const GALLERY_FILTERS = ["All", "Smart Class", "Classrooms", "Community", "Celebrations", "Faculty"];
+const AUTO_INTERVAL_MS = 5200;
 
-// Educational images using placeholder images
-const images = [
-  {
-    src: img1,
-    alt: "Students collaborating in a modern classroom",
-    caption: "Collaborative Learning Environments",
-    description: "Our modern classrooms foster teamwork and creative problem-solving through collaborative activities."
-  },
-  {
-    src: img2,
-    alt: "Science laboratory with students conducting experiments",
-    caption: "Hands-on Science Education",
-    description: "Students gain practical experience through experimental learning in our fully-equipped laboratories."
-  },
-  {
-    src: img3,
-    alt: "Digital library with students using tablets",
-    caption: "Digital Learning Resources",
-    description: "Our comprehensive digital library provides students with access to thousands of educational resources."
-  },
-  {
-    src: img4,
-    alt: "Outdoor learning environment with students",
-    caption: "Nature-Based Learning",
-    description: "We believe in the power of outdoor education to inspire curiosity and environmental stewardship."
-  },
-  {
-    src: img5,
-    alt: "Virtual reality classroom experience",
-    caption: "Immersive Learning Technology",
-    description: "Virtual reality tools allow students to explore historical sites, biological systems, and scientific concepts."
-  },
-  {
-    src: img6,
-    alt: "Students presenting in front of class",
-    caption: "Public Speaking & Presentation Skills",
-    description: "We prioritize developing confident communicators through regular presentation opportunities."
-  }
-];
+const Swipe = () => {
+  const [activeFilter, setActiveFilter] = useState("All");
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [isHovered, setIsHovered] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const touchStartX = useRef(null);
 
-// Thumbnail component
-const Thumbnail = React.memo(({ image, index, currentIndex, onClick }) => (
-  <motion.div 
-    whileHover={{ scale: 1.1 }}
-    whileTap={{ scale: 0.95 }}
-    className={`w-20 h-16 rounded-lg overflow-hidden cursor-pointer transition-all duration-300 ${
-      index === currentIndex ? 'ring-2 ring-blue-600 ring-offset-2 scale-105' : 'opacity-70 hover:opacity-100'
-    }`}
-    onClick={onClick}
-  >
-    <img 
-      src={image.src} 
-      alt={`Thumbnail ${index + 1}`}
-      className="w-full h-full object-cover" 
-    />
-  </motion.div>
-));
-
-// Animated headline component with h2
-const AnimatedHeadline = () => {
-  const [currentWord, setCurrentWord] = useState(0);
-  const words = ["Interactive", "Inspiring", "Innovative", "Inclusive"];
-  
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentWord((prev) => (prev + 1) % words.length);
-    }, 2000);
-    
-    return () => clearInterval(interval);
-  }, []);
-  
-  return (
-    <div className="text-center mb-10">
-      <motion.h2 
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7 }}
-        className="text-3xl md:text-5xl font-bold text-blue-900 mb-3 transition-all duration-700"
-      >
-        Educational Excellence
-      </motion.h2>
-      
-      <motion.div 
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5, delay: 0.3 }}
-        className="flex justify-center items-center mb-4"
-      >
-        <div className="h-1 w-20 bg-blue-600" />
-        <div className="mx-3 w-3 h-3 rounded-full bg-blue-600" />
-        <div className="h-1 w-20 bg-blue-600" />
-      </motion.div>
-      
-      <div className="text-xl text-gray-700 font-medium mb-2">
-        Our{" "}
-        <span className="relative inline-block">
-          <AnimatePresence mode="wait">
-            <motion.span 
-              key={words[currentWord]}
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -20, opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="inline-block text-blue-600 min-w-20"
-            >
-              {words[currentWord]}
-            </motion.span>
-          </AnimatePresence>
-          <span className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600" />
-        </span>{" "}
-        Learning Approach
-      </div>
-      
-      <motion.p 
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.7, delay: 0.5 }}
-        className="text-gray-600 max-w-2xl mx-auto"
-      >
-        Explore our state-of-the-art facilities and innovative teaching methodologies designed to inspire the next generation of leaders and thinkers.
-      </motion.p>
-    </div>
+  const visibleImages = useMemo(
+    () =>
+      activeFilter === "All"
+        ? GALLERY_IMAGES
+        : GALLERY_IMAGES.filter((img) => img.tag === activeFilter),
+    [activeFilter]
   );
-};
 
-// Stats display component
-const StatsDisplay = () => {
-  const [isVisible, setIsVisible] = useState(false);
-  const statsRef = useRef(null);
-  
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.3 }
-    );
-    
-    if (statsRef.current) {
-      observer.observe(statsRef.current);
-    }
-    
-    return () => {
-      if (statsRef.current) {
-        observer.disconnect();
-      }
-    };
-  }, []);
+  const safeIndex = activeIndex < visibleImages.length ? activeIndex : 0;
+  const activePhoto = visibleImages[safeIndex] || GALLERY_IMAGES[0];
 
-  const stats = [
-    { label: "Student Success Rate", value: "94%", icon: "🎓" },
-    { label: "Faculty with PhDs", value: "87%", icon: "👨‍🏫" },
-    { label: "Student-Teacher Ratio", value: "12:1", icon: "👥" },
-    { label: "Graduate Employment", value: "96%", icon: "💼" }
-  ];
-  
-  return (
-    <motion.div 
-      ref={statsRef}
-      initial={{ opacity: 0, y: 50 }}
-      animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
-      transition={{ duration: 0.7 }}
-      className="bg-gradient-to-r from-blue-100 to-indigo-100 py-10 px-4 rounded-xl shadow-md mb-16"
-    >
-      <h3 className="text-2xl font-bold text-center text-blue-800 mb-8">Our Educational Impact</h3>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-        {stats.map((stat, index) => (
-          <motion.div 
-            key={index}
-            initial={{ y: 50, opacity: 0 }}
-            animate={isVisible ? { y: 0, opacity: 1 } : { y: 50, opacity: 0 }}
-            transition={{ duration: 0.5, delay: index * 0.1 }}
-            className="bg-white p-6 rounded-lg shadow-md text-center"
-          >
-            <div className="text-3xl mb-2">{stat.icon}</div>
-            <div className="text-2xl font-bold text-blue-600">{stat.value}</div>
-            <div className="text-gray-600 text-sm">{stat.label}</div>
-          </motion.div>
-        ))}
-      </div>
-    </motion.div>
+  const selectPhoto = useCallback(
+    (index) => {
+      if (index === safeIndex) return;
+      setDirection(index > safeIndex ? 1 : -1);
+      setActiveIndex(index);
+    },
+    [safeIndex]
   );
-};
 
-// Custom Simple Progress Bar Chart
-const SimpleProgressChart = () => {
-  const [isVisible, setIsVisible] = useState(false);
-  const chartRef = useRef(null);
-  
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.2 }
-    );
-    
-    if (chartRef.current) {
-      observer.observe(chartRef.current);
+  const nextImage = useCallback(() => {
+    setDirection(1);
+    setActiveIndex((prev) => (prev + 1) % visibleImages.length);
+  }, [visibleImages.length]);
+
+  const prevImage = useCallback(() => {
+    setDirection(-1);
+    setActiveIndex((prev) => (prev - 1 + visibleImages.length) % visibleImages.length);
+  }, [visibleImages.length]);
+
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e) => {
+    if (touchStartX.current === null || visibleImages.length <= 1) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+    const delta = touchStartX.current - endX;
+    touchStartX.current = null;
+    if (Math.abs(delta) > 42) {
+      if (delta > 0) nextImage();
+      else prevImage();
     }
-    
-    return () => {
-      if (chartRef.current) {
-        observer.disconnect();
-      }
+  };
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [activeFilter]);
+
+  useEffect(() => {
+    if (!isPlaying || isHovered || lightboxOpen || visibleImages.length <= 1) return;
+    const timer = setInterval(nextImage, AUTO_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [isPlaying, isHovered, lightboxOpen, visibleImages.length, nextImage]);
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setLightboxOpen(false);
+      if (e.key === "ArrowRight") nextImage();
+      if (e.key === "ArrowLeft") prevImage();
     };
-  }, []);
-  
-  // Progress data
-  const progressData = [
-    { month: 'Jan', avgScore: 68, engagement: 65 },
-    { month: 'Feb', avgScore: 72, engagement: 68 },
-    { month: 'Mar', avgScore: 75, engagement: 72 },
-    { month: 'Apr', avgScore: 79, engagement: 75 },
-    { month: 'May', avgScore: 82, engagement: 80 },
-    { month: 'Jun', avgScore: 87, engagement: 85 }
-  ];
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [lightboxOpen, nextImage, prevImage]);
+
+  const sortedAchievers = [...ACHIEVERS_DATA].sort((a, b) => b.percentage - a.percentage);
+  const topAchievers = sortedAchievers.slice(0, 3);
+  const honourRoll = sortedAchievers.slice(3, 11);
+  const ninetyPlusCount = ACHIEVERS_DATA.filter((s) => s.percentage >= 90).length;
+  const highestScore = sortedAchievers[0]?.percentage || 0;
+  const avgScore = (
+    ACHIEVERS_DATA.reduce((sum, s) => sum + s.percentage, 0) / ACHIEVERS_DATA.length
+  ).toFixed(1);
+
+  const getInitials = (name) =>
+    name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
 
   return (
-    <motion.div 
-      ref={chartRef}
-      initial={{ opacity: 0, y: 30 }}
-      animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-      transition={{ duration: 0.7 }}
-      className="bg-white rounded-xl shadow-lg p-6 mb-16"
-    >
-      <h3 className="text-2xl font-bold text-blue-800 mb-4 text-center">Student Progress Metrics</h3>
-      <p className="text-gray-600 text-center mb-6">Tracking academic achievement and student engagement over the semester</p>
-      
-      <div className="space-y-6">
-        {progressData.map((data, index) => (
-          <motion.div 
-            key={index} 
-            initial={{ opacity: 0, x: -20 }}
-            animate={isVisible ? { opacity: 1, x: 0 } : { opacity: 0, x: -20 }}
-            transition={{ duration: 0.5, delay: index * 0.1 }}
-            className="mb-4"
+    <>
+      {/* Campus Life — Framed Editorial Stage + Interactive Thumbnail Deck */}
+      <section id="gallery" className="relative py-10 sm:py-20 bg-canvas overflow-hidden">
+        <div className="editorial-container">
+          {/* Header + Filter Bar */}
+          <div className="flex flex-col gap-3.5 sm:gap-5 lg:flex-row lg:items-end lg:justify-between mb-5 sm:mb-8">
+            <div className="max-w-lg">
+              <span className="eyebrow">
+                <Camera className="h-3.5 w-3.5 text-brass-600" />
+                Campus Life · {GALLERY_IMAGES.length} Real Photos
+              </span>
+              <h2 className="mt-2 sm:mt-3 font-display text-[1.75rem] sm:text-4xl lg:text-[2.75rem] font-medium tracking-[-0.02em] text-ink leading-[1.08]">
+                A Glimpse Inside Our{" "}
+                <span className="italic font-normal text-forest-700">Classrooms</span>
+              </h2>
+            </div>
+
+            <div className="flex flex-nowrap overflow-x-auto no-scrollbar max-w-full gap-1 rounded-full border border-ink/[0.08] bg-white p-1 shadow-editorial self-start lg:self-auto md:flex-wrap md:overflow-visible">
+              {GALLERY_FILTERS.map((filter) => {
+                const active = activeFilter === filter;
+                return (
+                  <button
+                    key={filter}
+                    type="button"
+                    onClick={() => setActiveFilter(filter)}
+                    className={`relative shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                      active
+                        ? "text-canvas"
+                        : "text-ink-secondary hover:bg-canvas-muted hover:text-ink"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="gallery-filter-pill"
+                        className="absolute inset-0 rounded-full bg-forest-700"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      />
+                    )}
+                    <span className="relative z-10">{filter}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Framed Monograph Showcase */}
+          <div
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            className="relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] border border-ink/[0.09] bg-white p-3 sm:p-6 shadow-editorial-lg"
           >
-            <div className="flex justify-between items-center mb-1">
-              <span className="text-sm font-medium text-gray-700">{data.month}</span>
-              <div className="flex space-x-4">
-                <span className="text-sm font-medium text-blue-600">Score: {data.avgScore}%</span>
-                <span className="text-sm font-medium text-green-600">Engagement: {data.engagement}%</span>
+            {/* Subtle warm corner glow (pure radial-gradient — zero GPU blur pass) */}
+            <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 bg-[radial-gradient(circle,rgba(247,237,214,0.65)_0%,transparent_70%)]" />
+
+            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5 lg:gap-6 items-stretch">
+              {/* Left: Cinematic Featured Stage */}
+              <div
+                onTouchStart={handleTouchStart}
+                onTouchEnd={handleTouchEnd}
+                className="lg:col-span-7 relative overflow-hidden rounded-2xl sm:rounded-3xl bg-forest-950 h-[220px] sm:h-[370px] lg:h-[420px] group select-none"
+              >
+                <AnimatePresence mode="wait" custom={direction}>
+                  <motion.img
+                    key={`${activeFilter}-${activePhoto.caption}`}
+                    src={activePhoto.src}
+                    alt={activePhoto.alt}
+                    initial={{ opacity: 0, scale: 1.05, x: direction * 24 }}
+                    animate={{ opacity: 1, scale: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -direction * 24 }}
+                    transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                    onClick={() => setLightboxOpen(true)}
+                    className={`h-full w-full cursor-zoom-in object-cover ${activePhoto.objectPosition}`}
+                  />
+                </AnimatePresence>
+
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-forest-950/75 via-forest-950/10 to-forest-950/20" />
+
+                {/* Top Floating Glass Bar */}
+                <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-forest-950/65 px-3 py-1.5 backdrop-blur-md">
+                    <span className="h-1.5 w-1.5 rounded-full bg-brass-300" />
+                    <span className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-canvas">
+                      {activePhoto.tag}
+                    </span>
+                    <span className="h-3 w-px bg-white/20" />
+                    <span className="font-mono text-[10px] text-canvas/80 tabular-nums">
+                      {String(safeIndex + 1).padStart(2, "0")} / {String(visibleImages.length).padStart(2, "0")}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    {visibleImages.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => setIsPlaying((p) => !p)}
+                        aria-label={isPlaying ? "Pause slideshow" : "Play slideshow"}
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-forest-950/65 text-white backdrop-blur-md transition-colors hover:bg-forest-950"
+                      >
+                        {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 ml-0.5" />}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setLightboxOpen(true)}
+                      aria-label="Open fullscreen image preview"
+                      className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-forest-950/65 text-white backdrop-blur-md transition-colors hover:bg-forest-950"
+                    >
+                      <Expand className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Floating Prev/Next Controls */}
+                {visibleImages.length > 1 && (
+                  <div className="absolute inset-x-4 bottom-5 flex items-end justify-between gap-4">
+                    <div className="max-w-md">
+                      <p className="font-display text-xl sm:text-2xl font-medium text-white leading-snug drop-shadow-sm">
+                        {activePhoto.caption}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={prevImage}
+                        aria-label="Previous photo"
+                        className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/15 text-white backdrop-blur-md transition-all hover:bg-white hover:text-forest-950"
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={nextImage}
+                        aria-label="Next photo"
+                        className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/15 text-white backdrop-blur-md transition-all hover:bg-white hover:text-forest-950"
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Animated Auto-Advance Progress Line */}
+                {isPlaying && !isHovered && !lightboxOpen && visibleImages.length > 1 && (
+                  <motion.div
+                    key={`progress-${activeFilter}-${safeIndex}`}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: AUTO_INTERVAL_MS / 1000, ease: "linear" }}
+                    className="absolute inset-x-0 bottom-0 h-[3px] origin-left bg-gradient-to-r from-brass-300 via-brass-400 to-forest-200"
+                  />
+                )}
+              </div>
+
+              {/* Right: Editorial Details + Interactive Thumbnail Deck */}
+              <div className="lg:col-span-5 flex flex-col justify-between gap-3 sm:gap-5 py-0.5 sm:py-1">
+                {/* Active Photo Story (compact on mobile, avoids duplicating stage caption) */}
+                <div className="rounded-xl sm:rounded-2xl border border-ink/[0.07] bg-canvas/70 px-3.5 py-3 sm:p-5">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={`${activeFilter}-desc-${activePhoto.caption}`}
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.25 }}
+                    >
+                      <div className="hidden sm:flex items-center justify-between gap-2">
+                        <span className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-forest-700">
+                          Featured Moment · {activePhoto.tag}
+                        </span>
+                        <span className="font-mono text-[10px] text-ink-muted tabular-nums">
+                          #{String(safeIndex + 1).padStart(2, "0")}
+                        </span>
+                      </div>
+                      <h3 className="hidden sm:block mt-2 font-display text-2xl font-medium text-ink leading-tight">
+                        {activePhoto.caption}
+                      </h3>
+                      <p className="sm:mt-2 text-xs sm:text-sm leading-relaxed text-ink-secondary line-clamp-2 sm:line-clamp-none">
+                        {activePhoto.description}
+                      </p>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+
+                {/* Compact Thumbnail Deck Grid */}
+                <div className="flex-1 flex flex-col justify-between">
+                  <div className="mb-2 sm:mb-2.5 flex items-center justify-between">
+                    <span className="font-mono text-[9.5px] sm:text-[10px] uppercase tracking-[0.16em] text-ink-muted">
+                      Browse Album ({visibleImages.length})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setLightboxOpen(true)}
+                      className="text-xs font-semibold text-forest-700 hover:text-forest-900 transition-colors"
+                    >
+                      Fullscreen view
+                    </button>
+                  </div>
+
+                  <div className="flex overflow-x-auto no-scrollbar gap-1.5 pb-0.5 sm:pb-0 sm:overflow-visible sm:grid sm:grid-cols-5 sm:gap-2">
+                    {visibleImages.map((photo, idx) => {
+                      const selected = idx === safeIndex;
+                      return (
+                        <button
+                          key={photo.caption}
+                          type="button"
+                          onClick={() => selectPhoto(idx)}
+                          aria-label={`Show ${photo.caption}`}
+                          aria-current={selected ? "true" : undefined}
+                          className={`group relative w-14 shrink-0 sm:w-auto aspect-[4/3.6] overflow-hidden rounded-lg sm:rounded-xl border-2 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 ${
+                            selected
+                              ? "border-forest-700 ring-2 ring-brass-400/50 scale-[1.03] shadow-sm"
+                              : "border-transparent opacity-60 hover:opacity-100 hover:scale-[1.02]"
+                          }`}
+                        >
+                          <img
+                            src={photo.src}
+                            alt=""
+                            loading="lazy"
+                            className={`h-full w-full object-cover ${photo.objectPosition}`}
+                          />
+                          {selected && (
+                            <span className="absolute bottom-1 right-1 h-2 w-2 rounded-full bg-brass-400 ring-2 ring-white" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Subtle Footer Action Row */}
+                  <div className="mt-3 sm:mt-5 flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-t border-ink/[0.08] pt-2.5 sm:pt-4">
+                    <span className="text-xs text-ink-muted">
+                      <span className="md:hidden">Swipe to browse · Tap photo to zoom</span>
+                      <span className="hidden md:inline">Hover stage to pause · Click image to zoom</span>
+                    </span>
+                    <Link
+                      to="/enroll"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-forest-700 hover:text-forest-900 transition-colors"
+                    >
+                      <span>Visit campus</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                </div>
               </div>
             </div>
-            <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
-              <motion.div 
-                initial={{ width: 0 }}
-                animate={isVisible ? { width: `${data.avgScore}%` } : { width: 0 }}
-                transition={{ duration: 1, delay: index * 0.1 + 0.2, ease: "easeOut" }}
-                className="h-full bg-blue-600 rounded-full"
-              />
+          </div>
+        </div>
+      </section>
+
+      {/* Harmonized Editorial Hall of Achievers Preview */}
+      <section className="relative py-10 sm:py-24 bg-canvas-muted/65 border-y border-ink/[0.06] overflow-hidden">
+        <div className="editorial-container relative z-10">
+          {/* Header Row */}
+          <div className="flex flex-col gap-3.5 sm:gap-6 lg:flex-row lg:items-end lg:justify-between mb-6 sm:mb-10">
+            <div className="max-w-xl">
+              <span className="eyebrow">
+                <Trophy className="h-3.5 w-3.5 text-brass-600" />
+                Hall of Achievers · Official Board Results
+              </span>
+              <h2 className="mt-2 sm:mt-3 font-display text-[1.75rem] sm:text-4xl lg:text-5xl font-medium tracking-[-0.02em] text-ink leading-[1.08]">
+                Results earned with{" "}
+                <span className="italic font-normal text-forest-700">discipline.</span>
+              </h2>
             </div>
-            <div className="w-full h-3 bg-gray-200 rounded-full overflow-hidden mt-1">
-              <motion.div 
-                initial={{ width: 0 }}
-                animate={isVisible ? { width: `${data.engagement}%` } : { width: 0 }}
-                transition={{ duration: 1, delay: index * 0.1 + 0.4, ease: "easeOut" }}
-                className="h-full bg-green-500 rounded-full"
-              />
+
+            <Link to="/achievers" className="btn-primary py-2.5 sm:py-3 text-xs sm:text-sm self-start lg:self-auto">
+              <span>Explore All {ACHIEVERS_DATA.length} Achievers</span>
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          {/* Compact Result Summary Strip */}
+          <div className="mb-5 sm:mb-8 grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-ink/[0.08] rounded-2xl sm:rounded-3xl border border-ink/[0.08] bg-white shadow-editorial">
+            {[
+              { label: "Verified Board Results", value: ACHIEVERS_DATA.length },
+              { label: "Highest Board Score", value: `${highestScore}%` },
+              { label: "Students Scoring 90%+", value: ninetyPlusCount },
+              { label: "Cohort Average", value: `${avgScore}%` },
+            ].map((stat, i) => (
+              <div
+                key={stat.label}
+                className={`px-4 py-3 sm:px-6 sm:py-5 ${i % 2 === 1 ? "border-l border-ink/[0.08] lg:border-l-0" : ""}`}
+              >
+                <p className="font-display text-xl sm:text-3xl font-medium text-forest-900 tabular-nums">
+                  {stat.value}
+                </p>
+                <p className="mt-0.5 font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.12em] sm:tracking-[0.14em] text-ink-muted">
+                  {stat.label}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Top 3 Editorial Podium Cards */}
+          <div className="mb-2 flex items-center justify-between md:hidden">
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
+              Swipe top achievers →
+            </span>
+          </div>
+          <div className="flex overflow-x-auto snap-x snap-mandatory gap-3 -mx-5 px-5 pb-1 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-3 md:gap-5 no-scrollbar">
+            {topAchievers.map((student, idx) => (
+              <article
+                key={student.id}
+                className={`w-[82%] shrink-0 snap-start md:w-auto bento-card p-4 sm:p-7 flex flex-col justify-between transition-all duration-300 hover:shadow-editorial-lg hover:-translate-y-0.5 ${
+                  idx === 0 ? "border-brass-400/50 ring-1 ring-brass-400/20" : ""
+                }`}
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+                      <div
+                        className={`flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl font-display text-sm sm:text-base font-semibold ${
+                          student.rank === 1
+                            ? "bg-forest-950 text-brass-300"
+                            : "bg-forest-100 text-forest-800"
+                        }`}
+                      >
+                        {getInitials(student.name)}
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="font-display text-lg sm:text-2xl font-medium text-ink leading-tight truncate">
+                          {student.name}
+                        </h3>
+                        <p className="mt-0.5 text-xs text-ink-muted">
+                          {student.classLevel} · {student.board}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brass-100 px-2.5 py-1 font-mono text-[10px] font-medium text-brass-600">
+                      <Award className="h-3 w-3" />
+                      #{student.rank}
+                    </span>
+                  </div>
+
+                  {/* Score + Slim Progress Bar */}
+                  <div className="mt-6 flex items-baseline justify-between gap-2">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
+                      {student.batch} Batch
+                    </span>
+                    <span className="font-display text-3xl font-semibold text-forest-800 tabular-nums">
+                      {student.percentage}%
+                    </span>
+                  </div>
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-canvas-muted">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      whileInView={{ width: `${student.percentage}%` }}
+                      viewport={{ once: true, amount: 0.5 }}
+                      transition={{ duration: 0.85, delay: idx * 0.1, ease: [0.22, 1, 0.36, 1] }}
+                      className="h-full rounded-full bg-gradient-to-r from-forest-700 to-brass-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-5 flex flex-wrap gap-1.5 border-t border-ink/[0.07] pt-4">
+                  {student.achievements.map((badge) => (
+                    <span
+                      key={badge}
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${
+                        badge === "Cohort Topper" || badge === "95%+ Scholar"
+                          ? "bg-brass-100 text-brass-600"
+                          : "bg-forest-50 text-forest-800"
+                      }`}
+                    >
+                      {badge}
+                    </span>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {/* Compact Honour Roll Strip */}
+          <div className="mt-4 sm:mt-6 rounded-2xl sm:rounded-3xl border border-ink/[0.08] bg-white px-4 py-3 sm:px-6 sm:py-4 shadow-editorial flex flex-col lg:flex-row lg:items-center gap-2.5 sm:gap-3 lg:gap-5">
+            <span className="shrink-0 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-forest-700">
+              Also 90%+
+            </span>
+            <div className="flex flex-nowrap overflow-x-auto no-scrollbar pb-0.5 md:flex-wrap md:overflow-visible gap-2 flex-1">
+              {honourRoll.map((student) => (
+                <Link
+                  key={student.id}
+                  to="/achievers"
+                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-ink/[0.08] bg-canvas/70 px-3 py-1.5 text-xs transition-colors hover:border-forest-700/30 hover:bg-forest-50"
+                >
+                  <span className="font-semibold text-ink">{student.name}</span>
+                  <span className="font-mono text-[11px] text-forest-800 tabular-nums">
+                    {student.percentage}%
+                  </span>
+                </Link>
+              ))}
             </div>
+            <Link
+              to="/achievers"
+              className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-forest-700 hover:text-forest-900"
+            >
+              <span>See all {ACHIEVERS_DATA.length}</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Fullscreen Lightbox Modal */}
+      <AnimatePresence>
+        {lightboxOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxOpen(false)}
+            className="fixed inset-0 z-[90] flex items-center justify-center bg-forest-950/95 p-4 sm:p-8 backdrop-blur-md"
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(false)}
+              aria-label="Close fullscreen preview"
+              className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4 sm:top-5 sm:right-5 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-white/20"
+            >
+              <X className="h-5 w-5" />
+            </button>
+
+            <motion.div
+              key={activePhoto.caption}
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              onClick={(e) => e.stopPropagation()}
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+              className="relative max-w-5xl w-full"
+            >
+              <img
+                src={activePhoto.src}
+                alt={activePhoto.alt}
+                className="max-h-[76vh] w-full rounded-2xl object-contain"
+              />
+              <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-canvas">
+                <div>
+                  <div className="flex items-center gap-2.5 mb-1">
+                    <span className="rounded-full bg-brass-400/20 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-brass-300">
+                      {activePhoto.tag}
+                    </span>
+                    <span className="font-mono text-xs text-canvas/60 tabular-nums">
+                      {String(safeIndex + 1).padStart(2, "0")} / {String(visibleImages.length).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <p className="font-display text-xl">{activePhoto.caption}</p>
+                  <p className="text-sm text-canvas/70">{activePhoto.description}</p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={prevImage}
+                    aria-label="Previous image"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 hover:bg-white/15"
+                  >
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={nextImage}
+                    aria-label="Next image"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 hover:bg-white/15"
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                </div>
+              </div>
+            </motion.div>
           </motion.div>
-        ))}
-      </div>
-      
-      <div className="flex justify-center items-center mt-6 pt-4 border-t border-gray-100">
-        <div className="flex items-center mr-4">
-          <div className="w-3 h-3 bg-blue-600 rounded-full mr-2"></div>
-          <span className="text-sm text-gray-600">Average Score</span>
-        </div>
-        <div className="flex items-center">
-          <div className="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
-          <span className="text-sm text-gray-600">Engagement Level</span>
-        </div>
-      </div>
-    </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 };
 
-export default function EducationalGallery() {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [direction, setDirection] = useState(0);
-  const trackRef = useRef(null);
-  const [touchStartX, setTouchStartX] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const galleryRef = useRef(null);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  
-  const goToSlide = (index) => {
-    const currentIdx = currentIndex;
-    let newIndex = index;
-    
-    if (newIndex < 0) {
-      newIndex = images.length - 1;
-    } else if (newIndex >= images.length) {
-      newIndex = 0;
-    }
-    
-    setDirection(newIndex > currentIdx ? 1 : -1);
-    setCurrentIndex(newIndex);
-  };
-  
-  const handlePrev = () => {
-    goToSlide(currentIndex - 1);
-  };
-  
-  const handleNext = () => {
-    goToSlide(currentIndex + 1);
-  };
-  
-  const handleTouchStart = (e) => {
-    setTouchStartX(e.touches[0].clientX);
-    setIsDragging(true);
-  };
-  
-  const handleTouchMove = (e) => {
-    if (!isDragging) return;
-    e.preventDefault();
-  };
-  
-  const handleTouchEnd = (e) => {
-    if (!isDragging) return;
-    
-    const endX = e.changedTouches[0].clientX;
-    const diffX = touchStartX - endX;
-    
-    // Swipe threshold
-    if (Math.abs(diffX) > 50) {
-      if (diffX > 0) {
-        handleNext();
-      } else {
-        handlePrev();
-      }
-    }
-    
-    setIsDragging(false);
-  };
-  
-  // Toggle fullscreen
-  const toggleFullscreen = () => {
-    if (!isFullscreen) {
-      if (galleryRef.current.requestFullscreen) {
-        galleryRef.current.requestFullscreen();
-      } else if (galleryRef.current.webkitRequestFullscreen) {
-        galleryRef.current.webkitRequestFullscreen();
-      } else if (galleryRef.current.msRequestFullscreen) {
-        galleryRef.current.msRequestFullscreen();
-      }
-      setIsFullscreen(true);
-    } else {
-      if (document.exitFullscreen) {
-        document.exitFullscreen();
-      } else if (document.webkitExitFullscreen) {
-        document.webkitExitFullscreen();
-      } else if (document.msExitFullscreen) {
-        document.msExitFullscreen();
-      }
-      setIsFullscreen(false);
-    }
-  };
-  
-  // Handle keyboard navigation
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'ArrowLeft') {
-        handlePrev();
-        e.preventDefault();
-      } else if (e.key === 'ArrowRight') {
-        handleNext();
-        e.preventDefault();
-      } else if (e.key === 'Home') {
-        goToSlide(0);
-        e.preventDefault();
-      } else if (e.key === 'End') {
-        goToSlide(images.length - 1);
-        e.preventDefault();
-      } else if (e.key === 'Escape' && isFullscreen) {
-        toggleFullscreen();
-        e.preventDefault();
-      }
-    };
-    
-    window.addEventListener('keydown', handleKeyDown);
-    
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [currentIndex, isFullscreen]);
-  
-  // Auto slideshow
-  useEffect(() => {
-    const slideInterval = setInterval(() => {
-      handleNext();
-    }, 5000);
-    
-    return () => clearInterval(slideInterval);
-  }, [currentIndex]);
-  
-  return (
-    <div className="relative min-h-screen bg-gradient-to-b from-blue-50 via-white to-blue-50 pt-10 pb-20">
-      {/* Abstract background shapes */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
-        <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.3 }}
-          transition={{ duration: 2 }}
-          className="absolute top-10 left-10 w-64 h-64 bg-blue-100 rounded-full opacity-30 blur-3xl"
-        ></motion.div>
-        <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.4 }}
-          transition={{ duration: 2, delay: 0.3 }}
-          className="absolute top-40 right-20 w-80 h-80 bg-indigo-100 rounded-full opacity-40 blur-3xl"
-        ></motion.div>
-        <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.3 }}
-          transition={{ duration: 2, delay: 0.6 }}
-          className="absolute bottom-20 left-40 w-72 h-72 bg-cyan-100 rounded-full opacity-30 blur-3xl"
-        ></motion.div>
-      </div>
-      
-      <motion.div 
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8 }}
-        ref={galleryRef} 
-        className="max-w-6xl mx-auto my-8 px-4 relative z-10"
-        role="region"
-        aria-roledescription="carousel"
-        aria-label="Educational image gallery"
-      >
-        {/* Animated headline */}
-        <AnimatedHeadline />
-        
-        {/* Main gallery container */}
-        <motion.div 
-          initial={{ y: 30, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.7, delay: 0.2 }}
-          className="bg-white rounded-xl shadow-xl overflow-hidden border border-gray-100 transition-all duration-500 hover:shadow-2xl mb-16"
-        >
-          <div className="relative overflow-hidden h-auto rounded-lg" 
-            ref={trackRef}
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-            onTouchEnd={handleTouchEnd}
-          >
-            {/* Fullscreen button */}
-            <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.95 }}
-              className="absolute top-4 left-4 bg-black/50 backdrop-blur-sm text-white p-2 rounded-full z-20 transition-transform duration-300 hover:scale-110"
-              onClick={toggleFullscreen}
-              aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-            >
-              {isFullscreen ? (
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-5 h-5 fill-current">
-                  <path d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/>
-                </svg>
-              ) : (
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-5 h-5 fill-current">
-                  <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
-                </svg>
-              )}
-            </motion.button>
-            
-            {/* Image counter */}
-            <div className="absolute top-4 right-4 bg-black/50 backdrop-blur-sm text-white px-3 py-1 rounded-full text-sm z-20 font-medium">
-              {currentIndex + 1} / {images.length}
-            </div>
-            
-            {/* Main slider */}
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={currentIndex}
-                initial={{ opacity: 0, x: direction * 200 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -direction * 200 }}
-                transition={{ duration: 0.5, ease: "easeInOut" }}
-                className="w-full flex items-center justify-center bg-gray-50 min-h-[300px] md:min-h-[450px]"
-              >
-                <motion.img 
-                  whileHover={{ scale: 1.05 }}
-                  transition={{ duration: 0.3 }}
-                  src={images[currentIndex].src} 
-                  alt={images[currentIndex].alt} 
-                  loading={currentIndex === 0 ? "eager" : "lazy"}
-                  className="w-full h-auto object-cover max-h-[70vh]"
-                />
-                
-                {/* Caption overlay */}
-                <motion.div 
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.2 }}
-                  className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-6 text-white"
-                >
-                  <h3 className="text-xl md:text-2xl font-bold mb-2">{images[currentIndex].caption}</h3>
-                  <p className="text-sm md:text-base opacity-90">{images[currentIndex].description}</p>
-                </motion.div>
-              </motion.div>
-            </AnimatePresence>
-            
-            {/* Navigation buttons */}
-            <motion.button 
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              className="absolute top-1/2 left-4 transform -translate-y-1/2 w-12 h-12 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center cursor-pointer shadow-lg z-10 hover:bg-white transition-transform duration-300 hover:scale-110"
-              onClick={handlePrev}
-              aria-label="Previous image"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-6 h-6 fill-current text-gray-800">
-                <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
-              </svg>
-            </motion.button>
-            
-            <motion.button 
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              className="absolute top-1/2 right-4 transform -translate-y-1/2 w-12 h-12 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center cursor-pointer shadow-lg z-10 hover:bg-white transition-transform duration-300 hover:scale-110"
-              onClick={handleNext}
-              aria-label="Next image"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="w-6 h-6 fill-current text-gray-800">
-                <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
-              </svg>
-            </motion.button>
-          </div>
-          
-          {/* Thumbnail gallery */}
-          <div className="bg-gray-50 py-6 px-4 border-t border-gray-100">
-            <div className="flex justify-center flex-wrap gap-3">
-              {images.map((image, index) => (
-                <Thumbnail 
-                  key={index}
-                  image={image}
-                  index={index}
-                  currentIndex={currentIndex}
-                  onClick={() => goToSlide(index)}
-                />
-              ))}
-            </div>
-            
-            {/* Dot indicators */}
-            <div className="flex justify-center mt-4">
-              {images.map((_, index) => (
-                <motion.button 
-                  whileHover={{ scale: 1.2 }}
-                  key={index}
-                  className={`w-3 h-3 mx-1 rounded-full transition-all duration-300 ${
-                    index === currentIndex ? 'bg-blue-600 scale-125' : 'bg-gray-300 hover:bg-gray-400'
-                  }`}
-                  onClick={() => goToSlide(index)}
-                  aria-label={`Go to slide ${index + 1}`}
-                />
-              ))}
-            </div>
-          </div>
-        </motion.div>
-        
-        {/* Stats display */}
-        <StatsDisplay />
-        
-        {/* Simple Progress Chart */}
-        <SimpleProgressChart />
-        
-        {/* Featured Course Cards */}
-        <motion.div 
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          transition={{ duration: 0.7 }}
-          viewport={{ once: true, amount: 0.2 }}
-          className="mb-16"
-        >
-          <h3 className="text-2xl font-bold text-blue-800 mb-6 text-center">Featured Courses</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              {
-                title: "Advanced Mathematics",
-                description: "Explore complex mathematical concepts with our experienced faculty.",
-                icon: "➗",
-                color: "blue"
-              },
-              {
-                title: "Creative Writing",
-                description: "Develop your narrative skills and literary techniques.",
-                icon: "✏️",
-                color: "purple"
-              },
-              {
-                title: "Environmental Science",
-                description: "Understanding our planet's ecosystems and sustainability challenges.",
-                icon: "🌍",
-                color: "green"
-              }
-            ].map((course, index) => (
-              <motion.div 
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.2 }}
-                viewport={{ once: true, amount: 0.1 }}
-                whileHover={{ y: -8, boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)" }}
-                key={index}
-                className={`bg-white rounded-lg shadow-md overflow-hidden border-t-4 ${
-                  course.color === "blue" ? "border-blue-500" : 
-                  course.color === "purple" ? "border-purple-500" : "border-green-500"
-                } transition-all duration-300`}
-              >
-                <div className="p-6">
-                  <motion.div 
-                    initial={{ scale: 0.8, opacity: 0 }}
-                    whileInView={{ scale: 1, opacity: 1 }}
-                    transition={{ duration: 0.5, delay: index * 0.2 + 0.2 }}
-                    viewport={{ once: true }}
-                    className="text-3xl mb-3"
-                  >
-                    {course.icon}
-                  </motion.div>
-                  <h4 className="text-xl font-bold mb-2 text-gray-800">{course.title}</h4>
-                  <p className="text-gray-600 mb-4">{course.description}</p>
-                  <motion.button 
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className={`px-4 py-2 rounded-md text-white font-medium ${
-                      course.color === "blue" ? "bg-blue-500 hover:bg-blue-600" : 
-                      course.color === "purple" ? "bg-purple-500 hover:bg-purple-600" : "bg-green-500 hover:bg-green-600"
-                    } transition-colors duration-300`}
-                  >
-                    Learn More
-                  </motion.button>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
-        
-        {/* CTA Section */}
-        <motion.div 
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-          viewport={{ once: true, amount: 0.2 }}
-          className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl shadow-xl p-8 text-white text-center"
-        >
-          <h3 className="text-2xl md:text-3xl font-bold mb-4">Ready to Transform Your Educational Experience?</h3>
-          <p className="text-blue-100 mb-8 max-w-2xl mx-auto">Join thousands of students who have accelerated their learning and achieved academic excellence with our innovative educational approach.</p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <motion.button 
-              whileHover={{ scale: 1.05, backgroundColor: "#f8fafc" }}
-              whileTap={{ scale: 0.95 }}
-              className="bg-white text-blue-600 font-bold py-3 px-6 rounded-lg hover:bg-blue-50 transition-colors duration-300 shadow-md"
-            >
-              Schedule a Tour
-            </motion.button>
-            <motion.button 
-              whileHover={{ scale: 1.05, backgroundColor: "#1e3a8a" }}
-              whileTap={{ scale: 0.95 }}
-              className="bg-blue-800 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-900 transition-colors duration-300 shadow-md"
-            >
-              Apply Now
-            </motion.button>
-          </div>
-        </motion.div>
-      </motion.div>
-    </div>
-  );
-}
+export default Swipe;

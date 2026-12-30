@@ -2,67 +2,270 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  :root {
+    color-scheme: light;
+    --canvas-rgb: 250 248 244;
+    --canvas-muted-rgb: 242 237 228;
+    --canvas-elevated-rgb: 255 255 255;
+    --ink-rgb: 17 24 22;
+    --ink-secondary-rgb: 71 82 77;
+    --ink-muted-rgb: 107 118 113;
+    --canvas: #FAF8F4;
+    --ink: #111816;
+    --forest: #0F4C3A;
+    --brass: #C8963E;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    --canvas-rgb: 9 9 11;
+    --canvas-muted-rgb: 15 15 19;
+    --canvas-elevated-rgb: 18 18 22;
+    --ink-rgb: 250 250 250;
+    --ink-secondary-rgb: 196 196 208;
+    --ink-muted-rgb: 138 138 154;
+    --canvas: #09090B;
+    --ink: #FAFAFA;
+  }
+
+  html {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    background-color: var(--canvas);
+    color: var(--ink);
+    scroll-padding-top: 6rem;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--canvas);
+    color: var(--ink);
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: "Fraunces", Georgia, serif;
+    font-optical-sizing: auto;
+  }
+
+  /* Respect user motion preferences */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
 @layer components {
-  .primary-btn {
-    @apply inline-block bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-all duration-200 shadow-md hover:shadow-lg py-2 px-6;
+  .editorial-container {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-forest-700;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-forest-700 px-6 py-3 text-sm font-semibold text-canvas transition-all duration-300 hover:bg-forest-800 hover:shadow-editorial-lg active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-ink/15 bg-white/80 px-6 py-3 text-sm font-semibold text-ink backdrop-blur-sm transition-all duration-300 hover:border-forest-700/40 hover:bg-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-700 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas;
+  }
+
+  .btn-brass {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-brass-400 px-6 py-3 text-sm font-semibold text-forest-950 transition-all duration-300 hover:bg-brass-300 hover:shadow-editorial-lg active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass-400 focus-visible:ring-offset-2 focus-visible:ring-offset-forest-950;
+  }
+
+  .bento-card {
+    @apply relative overflow-hidden rounded-3xl border border-ink/[0.08] bg-canvas-elevated shadow-editorial transition-all duration-500;
   }
 }
 
-@layer utilities {
-  .drop-shadow {
-    filter: drop-shadow(6px 8px 10px rgba(0, 0, 0, 0.5));
-  }
+/* Dark mode overrides — Pure Obsidian (#09090B) & Soft Violet (#C4B5FD / #6D4AFF) + Gold (#E6C27A) */
+html.dark .bg-white:not(.qr-light):not(.keep-light),
+html.dark [class*="bg-white/9"]:not(.qr-light):not(.keep-light),
+html.dark [class*="bg-white/8"]:not(.qr-light):not(.keep-light),
+html.dark [class*="bg-white/7"]:not(.qr-light):not(.keep-light) {
+  background-color: rgb(18 18 22 / 0.92);
 }
-
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
+html.dark [class*="bg-[#FAF8F4]"] {
+  background-color: rgb(9 9 11 / 0.96);
 }
-.animated-gradient-text {
-  background: linear-gradient(90deg, #2563eb, #6366f1, #8b5cf6);
-  background-size: 200% 100%;
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  animation: shimmer 3s linear infinite;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+html.dark [class*="bg-forest-50"] {
+  background-color: rgb(28 24 44 / 0.65);
 }
-
-/* Add these styles to your global CSS file */
-.text-animate {
-  transform: translateY(0) !important;
-  opacity: 1 !important;
+html.dark [class*="bg-forest-100"] {
+  background-color: rgb(38 31 58 / 0.82);
 }
-
-.animate-gradient {
-  background-size: 200% 200%;
-  animation: gradient 15s ease infinite;
+html.dark .bg-forest-950 {
+  background-color: #0E0E13;
 }
-
-@keyframes gradient {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+html.dark .bg-forest-900 {
+  background-color: #16151E;
 }
-
-.perspective-1000 {
-  perspective: 1000px;
+html.dark .bg-forest-700 {
+  background-color: #6D4AFF;
 }
-
-.rotate-y-1 {
-  transform: rotateY(1deg);
+html.dark .hover\:bg-forest-800:hover,
+html.dark .bg-forest-800 {
+  background-color: #5B3CE6;
 }
-
-.rotate-y-3 {
-  transform: rotateY(3deg);
+html.dark .border-forest-900 {
+  border-color: rgb(255 255 255 / 0.1);
 }
-
-/* Dark mode transitions */
-.dark {
+html.dark .border-forest-700\/15,
+html.dark .border-forest-700\/20,
+html.dark .border-forest-700\/25 {
+  border-color: rgb(183 148 244 / 0.22);
+}
+html.dark [class*="bg-brass-50"] {
+  background-color: rgb(38 31 20 / 0.85);
+}
+html.dark [class*="bg-brass-100"] {
+  background-color: rgb(50 40 24 / 0.9);
+}
+html.dark .text-forest-950,
+html.dark .text-forest-900,
+html.dark .text-forest-800,
+html.dark .text-forest-700 {
+  color: #C4B5FD;
+}
+/* Keep dark obsidian text crisp on bright brass gold pills & CTAs */
+html.dark .btn-brass,
+html.dark [class*="bg-brass-300"],
+html.dark [class*="bg-brass-400"] {
+  color: #09090B !important;
+}
+/* Keep crisp white text inside dark cards, buttons, footer, drawer, and lightbox */
+html.dark .text-canvas { color: #FAFAFA; }
+html.dark .text-canvas\/90 { color: rgb(250 250 250 / 0.9); }
+html.dark .text-canvas\/85 { color: rgb(250 250 250 / 0.85); }
+html.dark .text-canvas\/80 { color: rgb(250 250 250 / 0.8); }
+html.dark .text-canvas\/75 { color: rgb(250 250 250 / 0.75); }
+html.dark .text-canvas\/70 { color: rgb(250 250 250 / 0.7); }
+html.dark .text-canvas\/65 { color: rgb(250 250 250 / 0.65); }
+html.dark .text-canvas\/60 { color: rgb(250 250 250 / 0.6); }
+html.dark .text-canvas\/55 { color: rgb(250 250 250 / 0.55); }
+html.dark .text-canvas\/45 { color: rgb(250 250 250 / 0.45); }
+html.dark .text-canvas\/40 { color: rgb(250 250 250 / 0.4); }
+html.dark .text-canvas\/30 { color: rgb(250 250 250 / 0.3); }
+html.dark .placeholder\:text-canvas\/40::placeholder { color: rgb(250 250 250 / 0.4); }
+html.dark .hover\:text-canvas:hover { color: #FAFAFA; }
+html.dark .group:hover .group-hover\:text-canvas { color: #FAFAFA; }
+html.dark .bg-forest-950 .bg-forest-950 { background-color: #09090B; }
+html.dark .ring-\[\#FAF8F4\] { --tw-ring-color: #09090B; }
+html.dark .btn-primary {
+  background-color: #6D4AFF;
+  color: #FAFAFA;
+}
+html.dark .btn-primary:hover {
+  background-color: #7E5FFF;
+}
+html.dark .btn-secondary {
+  background-color: rgb(18 18 22 / 0.92);
+  border-color: rgb(255 255 255 / 0.14);
+  color: #FAFAFA;
+}
+html.dark .btn-secondary:hover {
+  background-color: rgb(28 27 36 / 0.98);
+  border-color: rgb(183 148 244 / 0.48);
+}
+html.dark .paper-texture {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 0);
+}
+html.dark .shadow-editorial,
+html.dark .shadow-editorial-lg,
+html.dark .shadow-pill {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 14px 34px -12px rgba(0, 0, 0, 0.72);
+}
+html.dark select,
+html.dark input,
+html.dark textarea {
   color-scheme: dark;
+}
+html.dark .bg-forest-950 [class*="bg-white/"],
+html.dark .bg-forest-900 [class*="bg-white/"],
+html.dark aside [class*="bg-white/"] {
+  background-color: revert-layer;
+}
+html.dark .bg-forest-950 .bg-white:not(.qr-light):not(.keep-light),
+html.dark .bg-forest-900 .bg-white:not(.qr-light):not(.keep-light) {
+  background-color: #121216;
+}
+html.dark .qr-light {
+  background-color: #FFFFFF !important;
+}
+html.dark ::-webkit-scrollbar-track {
+  background: #09090B;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(183, 148, 244, 0.28);
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(183, 148, 244, 0.48);
+}
+
+/* Subtle paper grain overlay for warmth */
+.paper-texture {
+  background-image: radial-gradient(rgba(17, 24, 22, 0.03) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Thin elegant scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #FAF8F4;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(15, 76, 58, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 76, 58, 0.45);
+}
+
+/* Subtle marquee keyframes */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 32s linear infinite;
+  will-change: transform;
+}
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media print {
+  header,
+  footer {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
 }

@@ -1,12 +1,88 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/hero1.jpg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Learners Point</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Learners Point Coaching Centre | Lucknow — CBSE &amp; CISCE (ICSE/ISC) Excellence</title>
+    <meta
+      name="description"
+      content="Learners Point Coaching Centre at Saryu Enclave, Awadh Vihar Yojna, Lucknow offers personalized CBSE &amp; CISCE (ICSE/ISC) coaching for Classes 1–12 with small batches, Smart Classes, weekly tests, dedicated doubt solving, and real-time progress tracking. Illuminating minds since 2010."
+    />
+    <meta
+      name="keywords"
+      content="Learners Point Coaching Centre, Lucknow coaching, CBSE coaching Awadh Vihar Yojna, Saryu Enclave, CISCE ICSE ISC tuition Lucknow, small batch tutoring, Classes 1 to 12"
+    />
+    <meta property="og:title" content="Learners Point Coaching Centre — Illuminating Minds Since 2010" />
+    <meta
+      property="og:description"
+      content="Personalized CBSE &amp; CISCE (ICSE/ISC) coaching at Saryu Enclave, Awadh Vihar Yojna, Lucknow. Small batches, expert mentors, Smart Classes, weekly assessments, and proven academic results."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Learners Point Coaching Centre" />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Learners Point Coaching Centre | Lucknow" />
+    <meta
+      name="twitter:description"
+      content="CBSE &amp; CISCE (ICSE/ISC) coaching for Classes 1–12 at Saryu Enclave, Awadh Vihar Yojna, Lucknow. Small batches, Smart Classes, and weekly tests."
+    />
+    <meta name="theme-color" content="#0F4C3A" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="darkreader-lock" />
+    <link rel="icon" type="image/jpeg" href="/favicon.jpg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "EducationalOrganization",
+        "name": "Learners Point Coaching Centre",
+        "description": "Personalized CBSE and CISCE (ICSE/ISC) coaching for Classes 1–12 with small batches, Smart Classes, weekly tests, and dedicated doubt solving.",
+        "foundingDate": "2010",
+        "telephone": "+91-79913-03202",
+        "email": "learnerspoint202@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Saryu Enclave, Awadh Vihar Yojna, Sevai",
+          "addressLocality": "Lucknow",
+          "addressRegion": "Uttar Pradesh",
+          "postalCode": "226002",
+          "addressCountry": "IN"
+        },
+        "areaServed": {
+          "@type": "City",
+          "name": "Lucknow"
+        },
+        "hasMap": "https://maps.app.goo.gl/pBESG9QJMDc7cBA8A",
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "5.0",
+          "reviewCount": "88",
+          "bestRating": "5"
+        }
+      }
+    </script>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("lp-theme");
+          var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          if (saved === "dark" || (!saved && prefersDark)) {
+            document.documentElement.classList.add("dark");
+            var m = document.querySelector('meta[name="theme-color"]');
+            if (m) m.setAttribute("content", "#09090B");
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- Editorial Font Pairing: Fraunces (Display Serif) + Plus Jakarta Sans (UI/Body) + JetBrains Mono (Metadata) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
   </head>
-  <body>
+  <body class="bg-canvas text-ink antialiased selection:bg-[#0F4C3A] selection:text-[#FAF8F4]">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
