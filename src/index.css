@@ -96,6 +96,10 @@ html.dark [class*="bg-white/8"]:not(.qr-light):not(.keep-light),
 html.dark [class*="bg-white/7"]:not(.qr-light):not(.keep-light) {
   background-color: rgb(18 18 22 / 0.92);
 }
+html.dark .hover\:bg-white:not(.qr-light):not(.keep-light):hover,
+html.dark .focus\:bg-white:not(.qr-light):not(.keep-light):focus {
+  background-color: rgb(24 24 30 / 0.96);
+}
 html.dark [class*="bg-[#FAF8F4]"] {
   background-color: rgb(9 9 11 / 0.96);
 }
@@ -104,6 +108,12 @@ html.dark [class*="bg-forest-50"] {
 }
 html.dark [class*="bg-forest-100"] {
   background-color: rgb(38 31 58 / 0.82);
+}
+html.dark .hover\:bg-forest-50:hover {
+  background-color: rgb(36 30 56 / 0.85);
+}
+html.dark .hover\:bg-forest-100:hover {
+  background-color: rgb(46 38 72 / 0.92);
 }
 html.dark .bg-forest-950 {
   background-color: #0E0E13;
@@ -131,6 +141,9 @@ html.dark [class*="bg-brass-50"] {
 }
 html.dark [class*="bg-brass-100"] {
   background-color: rgb(50 40 24 / 0.9);
+}
+html.dark .hover\:bg-brass-100:hover {
+  background-color: rgb(62 49 28 / 0.95);
 }
 html.dark .text-forest-950,
 html.dark .text-forest-900,

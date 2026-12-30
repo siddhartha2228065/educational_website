@@ -240,7 +240,7 @@ const Swipe = () => {
                         type="button"
                         onClick={prevImage}
                         aria-label="Previous photo"
-                        className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/15 text-white backdrop-blur-md transition-all hover:bg-white hover:text-forest-950"
+                        className="keep-light flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/15 text-white backdrop-blur-md transition-all hover:bg-white hover:text-forest-950"
                       >
                         <ChevronLeft className="h-4 w-4" />
                       </button>
@@ -248,7 +248,7 @@ const Swipe = () => {
                         type="button"
                         onClick={nextImage}
                         aria-label="Next photo"
-                        className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/15 text-white backdrop-blur-md transition-all hover:bg-white hover:text-forest-950"
+                        className="keep-light flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/15 text-white backdrop-blur-md transition-all hover:bg-white hover:text-forest-950"
                       >
                         <ChevronRight className="h-4 w-4" />
                       </button>
